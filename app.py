@@ -1,4 +1,4 @@
-from flask import Flask,request,render_template,redirect,session
+from flask import Flask,request,render_template,redirect , session
 
 from db_config import get_database_connection
 
@@ -7,43 +7,47 @@ app = Flask(__name__)
 
 app.secret_key = 'student_task_manager'
 
-# Login Page
-@app.route('/login', methods=['GET','POST'])
+
+
+# Login page
+@app.route('/login', methods=['GET' , 'POST'])
 def login():
 
     if request.method == 'POST':
 
-        username= request.form['username']
+        username = request.form['username']
         password = request.form['password']
 
-        #create database connection 
+        # Create database connection
         connection = get_database_connection()
 
-        #create cursor object
+        # Cursor cursor object
         cursor = connection.cursor(dictionary=True)
 
-        #query
+        # query
 
         query = """
             SELECT * FROM users
             WHERE username = %s AND password = %s
+
         """
 
-        cursor.execute(query, (username,password))
-        
+        cursor.execute(query, (username , password))
+
         user = cursor.fetchone()
 
         cursor.close()
 
         connection.close()
 
-        #check if user is authenticated
+        # Check if user is authenticated
+
         if user:
 
             session['user_id'] = user['user_id']
             session['full_name'] = user['full_name']
 
-            # if user present in session redirect to the dashboard
+            # If user present in session redirect to the dashboard
             return redirect('/')
 
         else:
@@ -52,13 +56,15 @@ def login():
                 'login.html',
                 error='Invalid username or password'
             )
-
+    
     return render_template(
         'login.html',
         error=None
     )
 
-#Logout route
+
+# Logout route
+
 @app.route('/logout')
 def logout():
 
@@ -67,20 +73,21 @@ def logout():
     return redirect('/login')
 
 
+        
+
 
 # Dashborad(Home page Route)
 @app.route('/')
 def home():
 
-    # check user login
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
     # Create Database Connection
     connection = get_database_connection()
 
-    #create cursor object
     cursor = connection.cursor()
 
     # --------------------------------------------------------
@@ -133,15 +140,16 @@ def home():
     )
 
 
+
+
 # Add student Page
 @app.route('/add_student/', methods=['GET', 'POST'])
 def add_student():
 
-    # check user login
+    # Check user login 
     if 'user_id' not in session:
-
-        return redirect ('/login')
     
+        return redirect('/login')
 
     #Create a Database Connection
     connection = get_database_connection()
@@ -207,10 +215,10 @@ def add_student():
 @app.route('/students')
 def students_list():
 
-    # check user login
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
     #create a Database Connection
     connection = get_database_connection()
@@ -247,10 +255,10 @@ def students_list():
 @app.route('/edit_student/<int:student_id>/', methods=['GET', 'POST'])
 def edit_student(student_id):
 
-    # check user login
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
     # Create a Database Connection
     connection = get_database_connection()
@@ -331,10 +339,11 @@ def edit_student(student_id):
 @app.route('/delete_student/<int:student_id>/')
 def delete_student(student_id):
 
-    # check user login
+
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
     #Create a Database Connection
     connection = get_database_connection()
@@ -363,13 +372,14 @@ def delete_student(student_id):
 
 
 # Attendance Page
-@app.route('/attendance/', methods=['GET', 'POST'])
+@app.route('/attendance', methods=['GET', 'POST'])
 def attendance():
 
-    # check user login
+
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
     connection = get_database_connection()
     
@@ -427,10 +437,12 @@ def attendance():
 @app.route('/attendance_report')
 def attendance_report():
 
-    # check user login
+
+
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
     connection = get_database_connection()
     cursor = connection.cursor(dictionary=True)
@@ -440,7 +452,7 @@ def attendance_report():
             attendance.attendance_id,
             attendance.attendance_date,
             attendance.attendance_status,
-            attendance.remark,
+            
 
             students.first_name,
             students.last_name,
@@ -470,10 +482,11 @@ def attendance_report():
 @app.route('/add_task',methods=['GET','POST'])
 def add_task():
 
-    # check user login
+
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
     #Save Task
     if request.method == 'POST':
@@ -482,7 +495,7 @@ def add_task():
         task_name = request.form['task_name']
         task_description=request.form['task_description']
         due_date =request.form['due_date'] 
-        maximum_mark = request.form['maximum_mark']
+        maximum_marks = request.form['maximum_marks']
 
         #Create database conneciton
         connection = get_database_connection()
@@ -497,7 +510,7 @@ def add_task():
                 task_name,
                 task_description,
                 due_date,
-                maximum_mark
+                maximum_marks
             )
             VALUES
             (%s,%s,%s,%s)
@@ -510,7 +523,7 @@ def add_task():
             task_name,
             task_description,
             due_date,
-            maximum_mark
+            maximum_marks
         )
         )
 
@@ -531,18 +544,17 @@ def add_task():
 @app.route('/tasks')
 def tasks():
 
-    # check user login
+
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
     #create database connection
     connection = get_database_connection()
 
     #create cursor object
     cursor = connection.cursor(dictionary = True)
-
-    
 
     #SQL query to fetch all tasks
     query = """
@@ -552,7 +564,6 @@ def tasks():
 
     # execute query 
     cursor.execute(query)
-    
 
     #fetch tasks
     task_list = cursor.fetchall()
@@ -568,34 +579,35 @@ def tasks():
         tasks=task_list
     )
 
-#Assign Task to  Student
-@app.route('/assign_task', methods=['GET','POST'])
+# Assign task to student
+@app.route("/assign_task", methods=["GET", "POST"])
 def assign_task():
 
-    # check user login
+
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
-    #Create database connection
+    # Create Database Connection
     connection = get_database_connection()
 
-    #cursor object
+    # Cursor Object
     cursor = connection.cursor(dictionary=True)
 
-    #Save assignment
-    if request.method == 'POST':
+    # Save Assignment
+    if request.method == "POST":
 
-        #GET FORM DATA
-        student_id=request.form['student_id']
-        task_id = request.form['task_id']
-        submission_status = request.form['submission_status']
-        marks_obtained=request.form['marks_obtained']
-        remark=request.form['remark']
+        # Get form data
+        student_id = request.form["student_id"]
+        task_id = request.form["task_id"]
+        submission_status = request.form["submission_status"]
+        marks_obtained = request.form["marks_obtained"]
+        remark = request.form["remark"]
 
-        #SQL INSERT QUERY
-        query="""
-            INSERT into student_tasks
+        # SQL INSERT query
+        query = """
+            INSERT INTO student_tasks
             (
                 student_id,
                 task_id,
@@ -603,13 +615,11 @@ def assign_task():
                 marks_obtained,
                 remark,
                 submission_date
-            
             )
             VALUES
-            ( %s, %s, %s, %s, %s, CURDATE())
+            (%s, %s, %s, %s, %s, CURDATE())
         """
 
-        #execute query 
         cursor.execute(
             query,
             (
@@ -618,119 +628,120 @@ def assign_task():
                 submission_status,
                 marks_obtained,
                 remark
+
             )
         )
-        #save changes  
+        # Save changes 
         connection.commit()
 
-        cursor.close()
-        connection.close()
+        #Redirect page to the Studnt Tasks Report Page 
+        return redirect('/student_tasks') 
 
-        #redirect page to the student tasks report page
-        return redirect('/student_tasks')
-
-    #Fetch students list
-    cursor.execute("""
-        SELECT * FROM students 
+    # Fetch student list 
+    cursor.execute ("""
+        SELECT * FROM students
         ORDER BY first_name ASC
     """)
 
-    students = cursor.fetchall()
+    student_list = cursor.fetchall()
 
-     #fetch tasks
+    # Fetch Tasks list
     cursor.execute("""
         SELECT * FROM tasks
         ORDER BY task_name ASC
     """)
-    
-    task_list= cursor.fetchall()
-    
-    #close connection
+
+    task_list = cursor.fetchall()
+
+    # Close Connection
     cursor.close()
-    
+
     connection.close()
-    
-    #load page 
+
+    # Load page
     return render_template(
-        'assign_task.html',
-        students=students,
+        "assign_task.html",
+        students=student_list,
         tasks=task_list
     )
 
-
-
-# student Task report 
-@app.route('/student_tasks')
+# Student Task Report Page
+@app.route("/student_tasks")
 def student_tasks():
 
-    # check user login
+
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
+    # create database connection
     connection = get_database_connection()
 
+    # cursor object
     cursor = connection.cursor(dictionary=True)
 
-    #sql query multiple joints
-    query ="""
+    # SQL query with multiple joins
+    query = """
         SELECT
-            student_tasks.student_task_id,
-            student_tasks.submission_status,
-            student_tasks.marks_obtained,
-            student_tasks.submission_date,
-            student_tasks.remark,
 
-            students.first_name,
-            students.last_name,
+        student_tasks.student_task_id,
+        student_tasks.submission_status,
+        student_tasks.marks_obtained,
+        student_tasks.submission_date,
+        
 
-            tasks.task_name,
-            tasks.maximum_mark
+        students.first_name,
+        students.last_name,
 
-        FROM student_tasks
+        tasks.task_name,
+        tasks.maximum_marks
 
-        INNER JOIN students
-            ON student_tasks.student_id= students.student_id
+    FROM student_tasks
 
-        INNER JOIN tasks
-            on student_tasks.task_id = tasks.task_id
+    INNER JOIN students
+        ON student_tasks.student_id = students.student_id
+
+    INNER JOIN tasks
+        ON student_tasks.task_id = tasks.task_id
+
 
         ORDER BY student_tasks.student_task_id DESC
+    
     """
 
     cursor.execute(query)
 
-    #fetch records
+    # Fetch records 
     task_records = cursor.fetchall()
 
-    #close connection 
+    # Close Connection 
     cursor.close()
 
-    connection.close()
-    
-    #load page
+    # Load page 
     return render_template(
         'student_tasks.html',
         task_records=task_records
     )
 
 
-# Attendance Summary Report 
-@app.route("/attendance_summary")
+
+#Attendance_Summary Report
+@app.route('/attendance_summary')
 def attendance_summary():
 
-    # check user login
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
-    # Create Database Connection
+    # Create database connection
     connection = get_database_connection()
 
-    # Cursor Object
+    # Create cursor object
     cursor = connection.cursor(dictionary=True)
 
-    # SQL query with condition statement and aggregate function
+    #SQL query with conditional statement and aggregrate functions
     query = """
         SELECT
 
@@ -739,26 +750,26 @@ def attendance_summary():
             COUNT(attendance_id) AS total_records,
 
             SUM(
-                CASE 
-                    WHEN attendance_status = 'Present' 
-                    THEN 1 
-                    ELSE 0 
+                CASE
+                    WHEN attendance_status = 'Present'
+                    THEN 1
+                    ELSE 0
                 END
             ) AS total_present,
 
             SUM(
-                CASE 
-                    WHEN attendance_status = 'Absent' 
-                    THEN 1 
-                    ELSE 0 
+                CASE
+                    WHEN attendance_status  = 'Absent'
+                    Then 1
+                    ELSE 0
                 END
-            ) AS total_absent,
+            ) AS  total_absent,
 
             SUM(
-                CASE 
-                    WHEN attendance_status = 'Leave' 
-                    THEN 1 
-                    ELSE 0 
+                CASE
+                    WHEN attendance_status = 'Leave'
+                    THEN 1
+                    ELSE 0
                 END
             ) AS total_leave
 
@@ -767,91 +778,81 @@ def attendance_summary():
         GROUP BY attendance_date
 
         ORDER BY attendance_date DESC
+
     """
 
-    # Run the query
+    #Run query
     cursor.execute(query)
 
-    # Fetch Attendance Summary Records
-    attendance_summary_records = cursor.fetchall()
+    #fetch attendance summary records
+    attendance_summary_records =  cursor.fetchall()
 
     # Close connection
     cursor.close()
     connection.close()
 
     return render_template(
-        'attendance_summary.html',
+            'attendance_summary.html',
         attendance_summary_records=attendance_summary_records
     )
 
-
-# Performancr report
+# Performance Report Page
 @app.route('/performance_report')
 def performance_report():
 
-    # check user login
+
+    # Check user login 
     if 'user_id' not in session:
 
-        return redirect ('/login')
+        return redirect('/login')
 
-    # Create Database Connection
+    # Create database connection
     connection = get_database_connection()
-    
-    # Cursor Object
+
+    # Create cursor object
     cursor = connection.cursor(dictionary=True)
 
-    #sql query with group and aggregate function
+    # SQL query with JOIN, GROUP BY, and aggregate functions
     query = """
         SELECT
-
             students.student_id,
             students.first_name,
             students.last_name,
             students.course_name,
-
             COUNT(student_tasks.student_task_id) AS total_tasks,
-
-            SUM(student_tasks.marks_obtained) AS total_mark,
-
-            AVG(student_tasks.marks_obtained) AS average_mark,
-
-
+            SUM(student_tasks.marks_obtained) AS total_marks,
+            AVG(student_tasks.marks_obtained) AS average_marks,
             SUM(
                 CASE
-                    WHEN student_tasks.submission_status = 'submitted'
+                    WHEN student_tasks.submission_status = 'Submitted'
                     THEN 1
                     ELSE 0
                 END
             ) AS submitted_tasks
-
         FROM students
-
         LEFT JOIN student_tasks
             ON students.student_id = student_tasks.student_id
-
         GROUP BY
             students.student_id,
             students.first_name,
             students.last_name,
             students.course_name
-
-        ORDER BY total_mark DESC
+        ORDER BY total_marks DESC
     """
+
+    # Execute query and fetch report data
     cursor.execute(query)
+    performance_report_records = cursor.fetchall()
 
-    #fetch report data
-    performance_records= cursor.fetchall()
-
-    #close connection 
+    # Close connection
     cursor.close()
     connection.close()
 
- 
-    # Load report page
     return render_template(
         'performance_report.html',
-        performance_records=performance_records
+        performance_report_records=performance_report_records
     )
+
 
 
 if __name__ == '__main__':
