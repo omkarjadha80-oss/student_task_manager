@@ -372,7 +372,7 @@ def delete_student(student_id):
 
 
 # Attendance Page
-@app.route('/attendance', methods=['GET', 'POST'])
+@app.route('/attendance/', methods=['GET', 'POST'])
 def attendance():
 
 
