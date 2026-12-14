@@ -23,7 +23,7 @@
 
     <tbody>
 
-        {% for record in performance_records %}
+        {% for record in performance_report_records %}
 
         <tr>
 
@@ -43,16 +43,16 @@
             </td>
 
             <td>
-                {% if record.total_mark %}
-                    {{ record.total_mark }}
+                {% if record.total_marks %}
+                    {{ record.total_marks }}
                 {% else %}
                     0
                 {% endif %}
             </td>
 
             <td>
-                {% if record.average_mark %}
-                    {{ "%.2f"|format(record.average_mark) }}
+                {% if record.average_marks %}
+                    {{ "%.2f"|format(record.average_marks) }}
                 {% else %}
                     0
                 {% endif %}

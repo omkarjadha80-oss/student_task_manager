@@ -372,7 +372,7 @@ def delete_student(student_id):
 
 
 # Attendance Page
-@app.route('/attendance', methods=['GET', 'POST'])
+@app.route('/attendance/', methods=['GET', 'POST'])
 def attendance():
 
 
@@ -389,7 +389,7 @@ def attendance():
         student_id = request.form['student_id']
         attendance_date = request.form['attendance_date']
         attendance_status = request.form['attendance_status']
-        remark = request.form['remark']
+        remarks = request.form['remarks']
 
         query = """
             INSERT INTO attendance
@@ -397,7 +397,7 @@ def attendance():
                 student_id,
                 attendance_date,
                 attendance_status,
-                remark
+                remarks
             )
             VALUES (%s, %s, %s, %s);
         """
@@ -407,7 +407,7 @@ def attendance():
                 student_id,
                 attendance_date,
                 attendance_status,
-                remark
+                remarks
             )
         )
         connection.commit()
@@ -613,7 +613,7 @@ def assign_task():
                 task_id,
                 submission_status,
                 marks_obtained,
-                remark,
+                remarks,
                 submission_date
             )
             VALUES
@@ -689,6 +689,7 @@ def student_tasks():
         student_tasks.submission_status,
         student_tasks.marks_obtained,
         student_tasks.submission_date,
+        student_tasks.remarks,
         
 
         students.first_name,
